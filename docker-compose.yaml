@@ -1,0 +1,74 @@
+#version: '3.8'
+
+
+
+services:
+
+  postgres:
+
+    image: postgres
+
+    restart: always
+
+    environment:
+
+      POSTGRES_USER: docker
+
+      POSTGRES_PASSWORD: docker
+
+      POSTGRES_DB: mydb
+
+    ports:
+
+      - "5432:5432"
+    # volumes:
+    #   - postgres_data:/var/lib/postgresql/data
+
+
+
+  backend:
+
+    build: ./TesteNext/projeto-teste
+
+    ports:
+
+      - "3000:3000"
+
+    environment:
+
+      DATABASE_URL: "postgresql://docker:docker@postgres:5432/mydb?schema=public"
+
+    depends_on:
+
+      - postgres
+
+
+
+  frontend:
+
+    build: ./cinema-component
+
+    ports:
+
+      - "5173:5173"
+
+    depends_on:
+
+      - backend
+
+
+
+  nginx:
+
+    build: ./nginx
+
+    ports:
+
+      - "8080:80"
+
+    depends_on:
+
+      - frontend
+
+      - backend
+
